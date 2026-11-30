@@ -156,6 +156,19 @@ test.describe("Primo accesso, tema e accessibilità", () => {
     expect(font.every((u) => u.startsWith("http://localhost"))).toBe(true);
   });
 
+  test("sitemap.xml e robots.txt sono file veri, non la pagina dell'app", async ({ request }) => {
+    const sitemap = await request.get("/sitemap.xml");
+    expect(sitemap.ok()).toBe(true);
+    const xml = await sitemap.text();
+    expect(xml).toContain("<urlset");
+    for (const p of ["/", "/enti", "/privacy", "/ente/inps", "/eservice/pagopa_cfc8a94d"]) {
+      expect(xml, p).toContain(`<loc>https://www.pdndgraph.it${p}</loc>`);
+    }
+    const robots = await (await request.get("/robots.txt")).text();
+    expect(robots).toContain("Sitemap: https://www.pdndgraph.it/sitemap.xml");
+    expect(robots).not.toContain("<html");
+  });
+
   test("le licenze di terze parti sono pubblicate con il sito", async ({ request }) => {
     const r = await request.get("/licenze-terze-parti.txt");
     expect(r.ok()).toBe(true);

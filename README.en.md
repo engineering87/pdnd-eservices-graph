@@ -372,7 +372,7 @@ npm run dev        # http://localhost:3000
 
 Details on the scripts in [scripts/README.md](scripts/README.md).
 
-The build (`npm run build`) also writes a page for every organisation and e-service with its own title, description and preview image (`scripts/prerender-meta.mjs`), so shared links show the right content even to services that do not run JavaScript.
+The build (`npm run build`) also writes a page for every organisation and e-service with its own title, description and preview image (`scripts/prerender-meta.mjs`), so shared links show the right content even to services that do not run JavaScript. The same script writes `sitemap.xml` and `robots.txt` for search engines. In production the versioned files in `/assets/` are served with a one-year immutable cache and return 404 when missing instead of falling back to the app page (`staticwebapp.config.json`).
 
 ### Updating organisations and relationships
 

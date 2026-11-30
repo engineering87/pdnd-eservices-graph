@@ -372,7 +372,7 @@ npm run dev        # http://localhost:3000
 
 Dettagli sugli script in [scripts/README.md](scripts/README.md).
 
-La build (`npm run build`) scrive anche una pagina per ogni ente ed e-service con titolo, descrizione e immagine di anteprima propri (`scripts/prerender-meta.mjs`), così i link condivisi mostrano il contenuto giusto anche ai servizi che non eseguono JavaScript.
+La build (`npm run build`) scrive anche una pagina per ogni ente ed e-service con titolo, descrizione e immagine di anteprima propri (`scripts/prerender-meta.mjs`), così i link condivisi mostrano il contenuto giusto anche ai servizi che non eseguono JavaScript. Lo stesso script genera `sitemap.xml` e `robots.txt` per i motori di ricerca. In produzione i file con nome versionato in `/assets/` sono serviti con cache immutabile di un anno e, se mancano, rispondono 404 invece di ricadere sulla pagina dell'app (`staticwebapp.config.json`).
 
 ### Aggiornare enti e relazioni
 

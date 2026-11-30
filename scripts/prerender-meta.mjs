@@ -12,6 +12,8 @@
  * Le rotte senza pagina dedicata continuano a passare dal rewrite su
  * /index.html di staticwebapp.config.json.
  *
+ * Scrive anche sitemap.xml e robots.txt con gli stessi indirizzi.
+ *
  * Uso:  node scripts/prerender-meta.mjs   (eseguito da `npm run build`)
  */
 
@@ -89,3 +91,16 @@ for (const s of data.eservices) {
 
 for (const p of pagine) pagina(p);
 console.log(`prerender-meta: ${pagine.length} pagine con anteprima di condivisione in dist/`);
+
+// Mappa del sito e robots.txt per i motori di ricerca. Gli indirizzi sono gli
+// stessi del link canonico di ogni pagina; la data è quella del dato, che è
+// ciò che cambia da un aggiornamento all'altro.
+const aggiornato = data.meta?.ultimo_aggiornamento;
+const voce = (percorso) => `  <url>\n    <loc>${esc(`${SITO}${percorso}`)}</loc>${aggiornato ? `\n    <lastmod>${aggiornato}</lastmod>` : ""}\n  </url>`;
+const indirizzi = ["/", ...pagine.map((p) => p.percorso)];
+fs.writeFileSync(
+  path.join(DIST, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indirizzi.map(voce).join("\n")}\n</urlset>\n`,
+);
+fs.writeFileSync(path.join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITO}/sitemap.xml\n`);
+console.log(`prerender-meta: sitemap.xml con ${indirizzi.length} indirizzi e robots.txt in dist/`);

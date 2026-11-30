@@ -269,6 +269,14 @@ check("le rotte a percorso hanno la riscrittura lato server", () => {
     : "navigationFallback assente: /ente/... darebbe 404 in produzione";
 });
 
+check("i file con nome versionato hanno cache immutabile e non ricadono sull'app", () => {
+  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, "staticwebapp.config.json"), "utf8"));
+  const asset = (cfg.routes || []).find((r) => r.route === "/assets/*");
+  const cache = asset?.headers?.["Cache-Control"] || "";
+  const escluso = (cfg.navigationFallback?.exclude || []).includes("/assets/*");
+  return (/immutable/.test(cache) && /max-age=31536000/.test(cache) && escluso) || `cache="${cache}" esclusione=${escluso}`;
+});
+
 // Regressione: un collegamento diretto a /ente/{id} mandava l'applicazione in
 // ciclo. Due effetti reattivi si osservavano a vicenda e, poiché in React le
 // modifiche di stato valgono dal render successivo, oscillavano indefinitamente
